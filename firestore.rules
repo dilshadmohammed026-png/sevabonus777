@@ -1,0 +1,215 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Safety Net - default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions for validating primitive types and properties
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Helper functions for collection schemas
+
+    function isValidGameApp(data) {
+      return data.keys().hasAll(['id', 'name', 'category', 'shortDescription', 'longDescription', 'referralUrl', 'apkUrl', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 256
+        && data.category is string && data.category.size() <= 128
+        && data.shortDescription is string && data.shortDescription.size() <= 1000
+        && data.longDescription is string && data.longDescription.size() <= 10000
+        && data.referralUrl is string && data.referralUrl.size() <= 1000
+        && data.apkUrl is string && data.apkUrl.size() <= 1000
+        && data.createdAt is string && data.createdAt.size() <= 128
+        && (!data.keys().contains('bonusAmount') || (data.bonusAmount is string && data.bonusAmount.size() <= 256))
+        && (!data.keys().contains('isVerified') || (data.isVerified is bool))
+        && (!data.keys().contains('isFeatured') || (data.isFeatured is bool))
+        && (!data.keys().contains('isTrending') || (data.isTrending is bool))
+        && (!data.keys().contains('isAPK') || (data.isAPK is bool))
+        && (!data.keys().contains('isActive') || (data.isActive is bool))
+        && (!data.keys().contains('rating') || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!data.keys().contains('reviewsCount') || (data.reviewsCount is number && data.reviewsCount >= 0))
+        && (!data.keys().contains('downloadsCount') || (data.downloadsCount is number && data.downloadsCount >= 0))
+        && (!data.keys().contains('clicksCount') || (data.clicksCount is number && data.clicksCount >= 0));
+    }
+
+    function isValidPromoBanner(data) {
+      return data.keys().hasAll(['id', 'title', 'imageUrl', 'targetUrl', 'position', 'order', 'isActive'])
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 256
+        && data.imageUrl is string && data.imageUrl.size() <= 1000
+        && data.targetUrl is string && data.targetUrl.size() <= 1000
+        && data.position is string && data.position in ['Hero', 'Homepage', 'Offer', 'Slider', 'Popup', 'Footer', 'Floating']
+        && data.order is number && data.order >= 0
+        && data.isActive is bool;
+    }
+
+    function isValidWebsiteSettings(data) {
+      return data.keys().hasAll(['id', 'siteName', 'siteDescription', 'supportEmail', 'fontFamily', 'currentLanguage'])
+        && data.id is string && data.id.size() <= 128
+        && data.siteName is string && data.siteName.size() <= 256
+        && data.siteDescription is string && data.siteDescription.size() <= 1000
+        && data.supportEmail is string && data.supportEmail.size() <= 256
+        && data.fontFamily is string && data.fontFamily in ['Inter', 'Space Grotesk', 'JetBrains Mono', 'Outfit', 'Playfair Display']
+        && data.currentLanguage is string && data.currentLanguage.size() <= 128;
+    }
+
+    function isValidFeatureToggles(data) {
+      return (!data.keys().contains('advertisements') || (data.advertisements is bool))
+        && (!data.keys().contains('apkDownload') || (data.apkDownload is bool))
+        && (!data.keys().contains('referralDownload') || (data.referralDownload is bool))
+        && (!data.keys().contains('userSignup') || (data.userSignup is bool))
+        && (!data.keys().contains('userLogin') || (data.userLogin is bool))
+        && (!data.keys().contains('blog') || (data.blog is bool))
+        && (!data.keys().contains('faq') || (data.faq is bool))
+        && (!data.keys().contains('notifications') || (data.notifications is bool))
+        && (!data.keys().contains('winners') || (data.winners is bool))
+        && (!data.keys().contains('maintenanceMode') || (data.maintenanceMode is bool))
+        && (!data.keys().contains('languageSwitch') || (data.languageSwitch is bool))
+        && (!data.keys().contains('search') || (data.search is bool))
+        && (!data.keys().contains('categories') || (data.categories is bool))
+        && (!data.keys().contains('analytics') || (data.analytics is bool));
+    }
+
+    function isValidAdvertisement(data) {
+      return data.keys().hasAll(['id', 'position', 'type', 'content', 'isActive'])
+        && data.id is string && data.id.size() <= 128
+        && data.position is string && data.position.size() <= 128
+        && data.type is string && data.type.size() <= 128
+        && data.content is string && data.content.size() <= 10000
+        && data.isActive is bool;
+    }
+
+    function isValidAdminLog(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'adminEmail', 'action'])
+        && data.id is string && data.id.size() <= 128
+        && data.timestamp is string && data.timestamp.size() <= 128
+        && data.adminEmail is string && data.adminEmail.size() <= 256
+        && data.action is string && data.action.size() <= 256;
+    }
+
+    function isValidWinnerItem(data) {
+      return data.keys().hasAll(['id', 'username', 'gameName', 'amount', 'timestamp'])
+        && data.id is string && data.id.size() <= 128
+        && data.username is string && data.username.size() <= 128
+        && data.gameName is string && data.gameName.size() <= 256
+        && data.amount is string && data.amount.size() > 0 && data.amount.size() <= 128
+        && data.timestamp is string && data.timestamp.size() <= 128;
+    }
+
+    function isValidSuperAdminAccount(data) {
+      return data.keys().hasAll(['id', 'adminName', 'email', 'passwordHash', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.adminName is string && data.adminName.size() <= 256
+        && data.email is string && data.email.size() <= 256
+        && data.passwordHash is string && data.passwordHash.size() <= 1000
+        && data.createdAt is string && data.createdAt.size() <= 128;
+    }
+
+    function isValidVisitorRecord(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'device'])
+        && data.id is string && data.id.size() <= 128
+        && data.timestamp is string && data.timestamp.size() <= 128
+        && data.device is string && (data.device == 'Mobile' || data.device == 'Tablet' || data.device == 'Desktop');
+    }
+
+    function isValidAnalyticEvent(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'type'])
+        && data.id is string && data.id.size() <= 128
+        && data.timestamp is string && data.timestamp.size() <= 128
+        && data.type is string && data.type.size() <= 128;
+    }
+
+    function isValidScreenshotTask(data) {
+      return data.keys().hasAll(['id', 'appId', 'appName', 'userId', 'screenshotUrl', 'status', 'submittedAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.appId is string && data.appId.size() <= 128
+        && data.appName is string && data.appName.size() <= 256
+        && data.userId is string && data.userId.size() <= 128
+        && data.screenshotUrl is string && data.screenshotUrl.size() <= 1048576
+        && data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Rejected' || data.status == 'Paid')
+        && data.submittedAt is string && data.submittedAt.size() <= 128;
+    }
+
+    // Rules matching individual collections
+
+    // Games directory
+    match /games/{gameId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(gameId) && isValidGameApp(request.resource.data);
+      allow delete: if isValidId(gameId);
+    }
+
+    // Promo Banners
+    match /banners/{bannerId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(bannerId) && isValidPromoBanner(request.resource.data);
+      allow delete: if isValidId(bannerId);
+    }
+
+    // Website settings
+    match /settings/{settingId} {
+      allow get, list: if true;
+      allow create: if isValidId(settingId) && (
+        (settingId == 'global' && isValidWebsiteSettings(request.resource.data)) ||
+        (settingId == 'toggles' && isValidFeatureToggles(request.resource.data)) ||
+        (settingId == 'superadmin' && !exists(/databases/$(database)/documents/settings/superadmin) && isValidSuperAdminAccount(request.resource.data))
+      );
+      allow update: if isValidId(settingId) && (
+        (settingId == 'global' && isValidWebsiteSettings(request.resource.data)) ||
+        (settingId == 'toggles' && isValidFeatureToggles(request.resource.data))
+      );
+      allow delete: if isValidId(settingId) && settingId != 'superadmin';
+    }
+
+    // Advertisements
+    match /advertisements/{adId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(adId) && isValidAdvertisement(request.resource.data);
+      allow delete: if isValidId(adId);
+    }
+
+    // Live Feed Winners
+    match /winners/{winnerId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(winnerId) && isValidWinnerItem(request.resource.data);
+      allow delete: if isValidId(winnerId);
+    }
+
+    // Platform audit logs
+    match /logs/{logId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(logId) && isValidAdminLog(request.resource.data);
+      allow delete: if isValidId(logId);
+    }
+
+    // Real-time Traffic records
+    match /visitors/{visitorId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(visitorId) && isValidVisitorRecord(request.resource.data);
+      allow delete: if isValidId(visitorId);
+    }
+
+    // Screenshot submissions rewards tasks
+    match /screenshot_tasks/{taskId} {
+      allow get, list: if true;
+      allow create: if isValidId(taskId) && isValidScreenshotTask(request.resource.data) && request.resource.data.status == 'Pending';
+      allow update: if isValidId(taskId) && isValidScreenshotTask(request.resource.data) && (
+        (resource.data.status == 'Pending' && (request.resource.data.status == 'Approved' || request.resource.data.status == 'Rejected')) ||
+        (resource.data.status == 'Approved' && request.resource.data.status == 'Paid') ||
+        (resource.data.status == request.resource.data.status)
+      );
+      allow delete: if isValidId(taskId);
+    }
+
+    // Analytical events
+    match /analytic_events/{eventId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(eventId) && isValidAnalyticEvent(request.resource.data);
+      allow delete: if isValidId(eventId);
+    }
+  }
+}

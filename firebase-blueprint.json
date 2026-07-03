@@ -1,0 +1,255 @@
+{
+  "entities": {
+    "GameApp": {
+      "title": "GameApp",
+      "description": "Represents an individual game app and its metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "iconUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "longDescription": { "type": "string" },
+        "features": { "type": "array" },
+        "tags": { "type": "array" },
+        "referralUrl": { "type": "string" },
+        "apkUrl": { "type": "string" },
+        "apkSize": { "type": "string" },
+        "version": { "type": "string" },
+        "changelog": { "type": "string" },
+        "releaseDate": { "type": "string" },
+        "bonusAmount": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isAPK": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "reviewsCount": { "type": "number" },
+        "downloadsCount": { "type": "number" },
+        "clicksCount": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "referralClicks": { "type": "number" },
+        "apkDownloads": { "type": "number" },
+        "dailyClicks": { "type": "number" },
+        "weeklyClicks": { "type": "number" },
+        "monthlyClicks": { "type": "number" }
+      },
+      "required": ["id", "name", "category", "shortDescription", "longDescription", "referralUrl", "apkUrl", "createdAt"]
+    },
+    "ScreenshotTask": {
+      "title": "ScreenshotTask",
+      "description": "A screenshot submission verifying standard requirements for rewards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "userId": { "type": "string" },
+        "upiId": { "type": "string" },
+        "screenshotUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Paid"] },
+        "rejectionReason": { "type": "string" },
+        "submittedAt": { "type": "string" }
+      },
+      "required": ["id", "appId", "appName", "userId", "screenshotUrl", "status", "submittedAt"]
+    },
+    "PromoBanner": {
+      "title": "PromoBanner",
+      "description": "A sliding or featured promotional banner shown to users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "targetUrl": { "type": "string" },
+        "gameId": { "type": "string" },
+        "position": { "type": "string", "enum": ["Hero", "Homepage", "Offer", "Slider", "Popup", "Footer", "Floating"] },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "title", "imageUrl", "targetUrl", "position", "order", "isActive"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "General website style and textual configurations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "siteName": { "type": "string" },
+        "siteLogo": { "type": "string" },
+        "siteFavicon": { "type": "string" },
+        "siteDescription": { "type": "string" },
+        "supportEmail": { "type": "string" },
+        "announcement": { "type": "string" },
+        "showAnnouncement": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "customFooterText": { "type": "string" },
+        "primaryColor": { "type": "string" },
+        "secondaryColor": { "type": "string" },
+        "backgroundColor": { "type": "string" },
+        "heroImage": { "type": "string" },
+        "fontFamily": { "type": "string", "enum": ["Inter", "Space Grotesk", "JetBrains Mono", "Outfit", "Playfair Display"] },
+        "buttonStyle": { "type": "string", "enum": ["glow", "flat", "rounded", "glass"] },
+        "cardStyle": { "type": "string", "enum": ["glassmorphism", "solid", "bordered"] },
+        "borderRadius": { "type": "string", "enum": ["0px", "4px", "8px", "12px", "16px", "24px"] },
+        "glassEffect": { "type": "boolean" },
+        "currentLanguage": { "type": "string" }
+      },
+      "required": ["id", "siteName", "siteDescription", "supportEmail", "fontFamily", "currentLanguage"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Ad injection details and tracking metrics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "position": { "type": "string" },
+        "type": { "type": "string" },
+        "content": { "type": "string" },
+        "targetUrl": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["id", "position", "type", "content", "isActive"]
+    },
+    "FeatureToggles": {
+      "title": "FeatureToggles",
+      "description": "Active feature modules switcher.",
+      "type": "object",
+      "properties": {
+        "advertisements": { "type": "boolean" },
+        "apkDownload": { "type": "boolean" },
+        "referralDownload": { "type": "boolean" },
+        "userSignup": { "type": "boolean" },
+        "userLogin": { "type": "boolean" },
+        "blog": { "type": "boolean" },
+        "faq": { "type": "boolean" },
+        "notifications": { "type": "boolean" },
+        "winners": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "languageSwitch": { "type": "boolean" },
+        "search": { "type": "boolean" },
+        "categories": { "type": "boolean" },
+        "analytics": { "type": "boolean" }
+      }
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Administrative trace logs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "operator": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "adminEmail", "action"]
+    },
+    "WinnerItem": {
+      "title": "WinnerItem",
+      "description": "Winning announcement shown in the ticker feed.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "gameName": { "type": "string" },
+        "amount": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "username", "gameName", "amount", "timestamp"]
+    },
+    "SuperAdminAccount": {
+      "title": "SuperAdminAccount",
+      "description": "First-time setup and root admin access credentials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "adminName": { "type": "string" },
+        "email": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "isRegistered": { "type": "boolean" }
+      },
+      "required": ["id", "adminName", "email", "passwordHash", "createdAt"]
+    },
+    "VisitorRecord": {
+      "title": "VisitorRecord",
+      "description": "Traffic analytics logging record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "ip": { "type": "string" },
+        "country": { "type": "string" },
+        "browser": { "type": "string" },
+        "device": { "type": "string", "enum": ["Mobile", "Tablet", "Desktop"] },
+        "userAgent": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "device"]
+    },
+    "AnalyticEvent": {
+      "title": "AnalyticEvent",
+      "description": "Interaction tracking trace event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "type": { "type": "string" },
+        "appId": { "type": "string" },
+        "appName": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "type"]
+    }
+  },
+  "firestore": {
+    "games": {
+      "schema": "GameApp",
+      "description": "Stores individual game apps catalogs."
+    },
+    "banners": {
+      "schema": "PromoBanner",
+      "description": "Stores sliding banners shown on home page."
+    },
+    "settings/global": {
+      "schema": "WebsiteSettings",
+      "description": "Global website styling and setup."
+    },
+    "settings/toggles": {
+      "schema": "FeatureToggles",
+      "description": "Module switcher toggles configuration."
+    },
+    "settings/superadmin": {
+      "schema": "SuperAdminAccount",
+      "description": "Super admin credential details."
+    },
+    "advertisements": {
+      "schema": "Advertisement",
+      "description": "CMS ads collection."
+    },
+    "winners": {
+      "schema": "WinnerItem",
+      "description": "Live feed winners announcements ticker feed."
+    },
+    "logs": {
+      "schema": "AdminLog",
+      "description": "Platform audit logging traces."
+    },
+    "visitors": {
+      "schema": "VisitorRecord",
+      "description": "Incoming visitor records."
+    },
+    "screenshot_tasks": {
+      "schema": "ScreenshotTask",
+      "description": "Verification files submitted by users."
+    },
+    "analytic_events": {
+      "schema": "AnalyticEvent",
+      "description": "Custom analytical events."
+    }
+  }
+}
